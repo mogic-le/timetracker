@@ -63,6 +63,7 @@ class TtSyncSubticketsCommand extends Command
         } else {
             $projects = $entityRepository->createQueryBuilder('p')
                 ->where('p.ticketSystem IS NOT NULL')
+                ->andWhere('p.active = 1')
                 ->getQuery()
                 ->getResult();
         }
@@ -70,7 +71,7 @@ class TtSyncSubticketsCommand extends Command
         /** @var array<int, Project> $projects */
         $count = count($projects);
         $output->writeln(
-            'Found ' . $count . ' projects with ticket system',
+            'Found ' . $count . ' active projects with ticket system',
             OutputInterface::VERBOSITY_VERBOSE,
         );
         foreach ($projects as $projectEntity) {

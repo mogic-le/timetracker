@@ -36,7 +36,7 @@ final class TtSyncSubticketsCommandTest extends KernelTestCase
         }
     }
 
-    public function testRunsForAllProjectsWithTicketSystem(): void
+    public function testRunsForActiveProjectsWithTicketSystem(): void
     {
         self::bootKernel();
 
@@ -64,9 +64,14 @@ final class TtSyncSubticketsCommandTest extends KernelTestCase
 
         $qbMock = $this->getMockBuilder(\Doctrine\ORM\QueryBuilder::class)
             ->disableOriginalConstructor()
-            ->onlyMethods(['where', 'getQuery'])
+            ->onlyMethods(['where', 'andWhere', 'getQuery'])
             ->getMock();
         $qbMock->method('where')->willReturn($qbMock);
+        // Inactive projects are not synced (Mogic SYS-892)
+        $qbMock->expects(self::once())
+            ->method('andWhere')
+            ->with('p.active = 1')
+            ->willReturn($qbMock);
         $qbMock->method('getQuery')->willReturn($queryMock);
 
         $projectRepo->method('createQueryBuilder')->willReturn($qbMock);
